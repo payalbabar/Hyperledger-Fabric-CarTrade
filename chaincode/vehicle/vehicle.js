@@ -36,6 +36,40 @@ class VehicleContract extends Contract {
         return data.toString();
     }
 
+    async GetAllVehicles(ctx) {
+        const iterator = await ctx.stub.getStateByRange('', '');
+        const vehicles = [];
+
+        try {
+            while (true) {
+                const result = await iterator.next();
+                if (result.done) break;
+
+                const value = result.value && result.value.value;
+                if (!value || value.length === 0) continue;
+
+                try {
+                    const record = JSON.parse(value.toString('utf8'));
+                    if (
+                        record &&
+                        typeof record.vehicleId === 'string' &&
+                        typeof record.make === 'string' &&
+                        typeof record.model === 'string' &&
+                        typeof record.owner === 'string'
+                    ) {
+                        vehicles.push(record);
+                    }
+                } catch (_) {
+                    // Ignore ledger entries that are not vehicle records.
+                }
+            }
+        } finally {
+            await iterator.close();
+        }
+
+        return JSON.stringify(vehicles);
+    }
+
     async CreatePrivateDeal(ctx, vehicleId) {
         const mspId = ctx.clientIdentity.getMSPID();
 
@@ -86,6 +120,83 @@ class VehicleContract extends Contract {
         );
 
         return 'Private deal saved successfully';
+    }
+
+
+    async PurchaseVehicle(ctx, vehicleId, buyerMSP, dealerMSP) {
+        const callerMSP = ctx.clientIdentity.getMSPID();
+
+        if (callerMSP !== buyerMSP) {
+            throw new Error('Access denied: caller must be the buyer');
+        }
+
+        if (!['Org1MSP', 'Org2MSP'].includes(buyerMSP) ||
+            !['Org1MSP', 'Org2MSP'].includes(dealerMSP) ||
+            buyerMSP === dealerMSP) {
+            throw new Error('Invalid buyer/dealer organization mapping');
+        }
+
+        const vehicleBytes = await ctx.stub.getState(vehicleId);
+        if (!vehicleBytes || vehicleBytes.length === 0) {
+            throw new Error(`Vehicle ${vehicleId} does not exist`);
+        }
+
+        const vehicle = JSON.parse(vehicleBytes.toString());
+
+        if (vehicle.status === 'SOLD') {
+            throw new Error(`Vehicle ${vehicleId} has already been sold`);
+        }
+
+        const dealBytes = await ctx.stub.getPrivateData(
+            'DealerBuyerPrivateCollection',
+            vehicleId
+        );
+
+        if (!dealBytes || dealBytes.length === 0) {
+            throw new Error('Private deal not found');
+        }
+
+        const deal = JSON.parse(dealBytes.toString());
+        const price = deal.finalPrice;
+
+        if (!Number.isSafeInteger(price) || price <= 0) {
+            throw new Error('Invalid private deal final price');
+        }
+
+        // Transfer AUTO on the same channel and transaction.
+        const transferResponse = await ctx.stub.invokeChaincode(
+            'erc20',
+            ['Transfer', buyerMSP, dealerMSP, String(price)],
+            'mychannel'
+        );
+
+        if (!transferResponse || transferResponse.status !== 200) {
+            const message = transferResponse && transferResponse.message
+                ? transferResponse.message
+                : 'ERC-20 transfer failed';
+            throw new Error(message);
+        }
+
+        vehicle.owner = buyerMSP;
+        vehicle.status = 'SOLD';
+        vehicle.purchasedBy = buyerMSP;
+        vehicle.soldTo = buyerMSP;
+        vehicle.soldBy = dealerMSP;
+        vehicle.purchasePrice = price;
+
+        await ctx.stub.putState(
+            vehicleId,
+            Buffer.from(JSON.stringify(vehicle))
+        );
+
+        return JSON.stringify({
+            success: true,
+            vehicleId,
+            buyerMSP,
+            dealerMSP,
+            amountPaid: price,
+            status: 'SOLD'
+        });
     }
 
     async ReadPrivateDeal(ctx, vehicleId) {

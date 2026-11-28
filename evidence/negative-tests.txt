@@ -1,0 +1,74 @@
+
+> sdk@1.0.0 test
+> NODE_PATH=../chaincode/procurement/node_modules:../chaincode/idc/node_modules node --test ../tests/negative-tests.test.js
+
+TAP version 13
+# Subtest: 1. Duplicate equipment registration is rejected
+ok 1 - 1. Duplicate equipment registration is rejected
+  ---
+  duration_ms: 1.409753
+  type: 'test'
+  ...
+# Subtest: 2. Org3 cannot register equipment
+ok 2 - 2. Org3 cannot register equipment
+  ---
+  duration_ms: 0.232633
+  type: 'test'
+  ...
+# Subtest: 3. Inspection before dispatch is rejected
+ok 3 - 3. Inspection before dispatch is rejected
+  ---
+  duration_ms: 0.385212
+  type: 'test'
+  ...
+# Subtest: 4. Sales organization cannot record QA inspection
+ok 4 - 4. Sales organization cannot record QA inspection
+  ---
+  duration_ms: 0.232324
+  type: 'test'
+  ...
+# Subtest: 5. Payment before inspection approval is rejected
+ok 5 - 5. Payment before inspection approval is rejected
+  ---
+  duration_ms: 0.444657
+  type: 'test'
+  ...
+# Subtest: 6. Payment for rejected equipment is rejected
+ok 6 - 6. Payment for rejected equipment is rejected
+  ---
+  duration_ms: 0.240029
+  type: 'test'
+  ...
+# Subtest: 7. Transfer with insufficient IDC balance is rejected
+ok 7 - 7. Transfer with insufficient IDC balance is rejected
+  ---
+  duration_ms: 0.314314
+  type: 'test'
+  ...
+# Subtest: 8. Unauthorized organization cannot mint IDC
+ok 8 - 8. Unauthorized organization cannot mint IDC
+  ---
+  duration_ms: 0.186461
+  type: 'test'
+  ...
+# Subtest: 9. Repeated equipment payment is rejected
+ok 9 - 9. Repeated equipment payment is rejected
+  ---
+  duration_ms: 0.48732
+  type: 'test'
+  ...
+# Subtest: 10. Ownership cannot transfer before payment
+ok 10 - 10. Ownership cannot transfer before payment
+  ---
+  duration_ms: 0.502757
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 232.664626

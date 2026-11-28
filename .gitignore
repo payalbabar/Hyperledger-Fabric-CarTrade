@@ -2,3 +2,28 @@ node_modules/
 *.swp
 *.tar.gz
 .env
+# Local secrets, Fabric identities and generated dependencies
+.env.*
+!.env.example
+**/node_modules/
+sdk/wallet/
+**/wallet/
+**/crypto-config/
+**/organizations/**/users/**/msp/keystore/
+**/organizations/**/users/**/signcerts/
+**/organizations/**/users/**/cacerts/
+**/organizations/**/users/**/tlscacerts/
+*.key
+*.pem
+*.p12
+*.id
+test-results/
+
+# Local backups and editor temporary files
+*.backup
+*.bak
+*.swp
+*.pre-*
+backups/
+*-backup
+.gitignore.backup-*

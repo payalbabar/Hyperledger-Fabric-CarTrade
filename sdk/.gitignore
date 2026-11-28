@@ -1,0 +1,6 @@
+
+# Environment secrets
+.env
+
+# Wallet identities and private keys
+wallet/
