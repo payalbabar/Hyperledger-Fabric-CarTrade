@@ -1,0 +1,34 @@
+Hyperledger Fabric Peer Recovery Test
+=====================================
+
+Peer restarted:
+peer0.org3.example.com
+
+1. Org3 peer restart
+Result: PASS
+
+2. Peer status after restart
+Result: UP
+
+3. IDC balances after restart
+Org1MSP: 2300000 IDC
+Org2MSP: 700000 IDC
+Result: PASS
+
+4. Procurement ledger after restart
+Equipment ID: EQ001
+Owner: Org2MSP
+Inspection: APPROVED
+Payment: PAID
+Status: OWNERSHIP_TRANSFERRED
+Purchase Order: PO001
+Result: PASS
+
+Conclusion:
+After restarting the Org3 peer, the procurement state and IDC
+balances remained correct when queried through the existing SDK.
+
+Note:
+This test confirms ledger-state persistence after the restart.
+It does not by itself verify a direct historical-record query
+using an Org3 client identity.

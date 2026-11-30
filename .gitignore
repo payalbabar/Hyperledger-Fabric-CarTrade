@@ -27,3 +27,6 @@ test-results/
 backups/
 *-backup
 .gitignore.backup-*
+
+# Runtime logs
+evidence/*.log

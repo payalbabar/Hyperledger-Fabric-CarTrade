@@ -1,0 +1,27 @@
+CarTrade Private Agreement API Security Tests
+=============================================
+
+1. Request without Authorization token
+Expected: HTTP 401 Unauthorized
+Result: PASS
+
+2. Request with invalid Bearer token
+Expected: HTTP 403 Forbidden
+Result: PASS
+
+3. Request with Org1 API key
+Expected: HTTP 200 OK
+Result: PASS
+
+4. Request with Org2 API key
+Expected: HTTP 200 OK
+Result: PASS
+
+5. Public equipment endpoint
+Expected: HTTP 200 with EQ001 details
+Result: PASS
+
+Security note:
+Both API keys currently access the same Org1 Fabric service identity.
+These tests verify HTTP API-key authorization, not independent
+Fabric identity authentication for Org1 and Org2.

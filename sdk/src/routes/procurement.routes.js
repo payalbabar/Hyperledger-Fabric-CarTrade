@@ -70,15 +70,52 @@ router.get('/equipment/:equipmentId/history', async (req, res) => {
     );
 });
 
-// Read private agreement using the Org1 service identity.
-// Fabric collection/chaincode policies still enforce access.
-router.get('/private-agreements/:equipmentId', async (req, res) => {
-    return readTransaction(
-        res,
-        'ReadPrivateAgreement',
-        req.params.equipmentId
-    );
-});
+// Protect private agreement reads with organization-specific API keys.
+// Configure both keys through environment variables before enabling access.
+function requirePrivateAgreementAccess(req, res, next) {
+    const org1Key = process.env.PRIVATE_AGREEMENT_ORG1_KEY;
+    const org2Key = process.env.PRIVATE_AGREEMENT_ORG2_KEY;
+
+    if (!org1Key || !org2Key) {
+        return res.status(503).json({
+            success: false,
+            error: 'Private agreement access is not configured'
+        });
+    }
+
+    const authorization = req.get('authorization') || '';
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
+
+    if (!match) {
+        return res.status(401).json({
+            success: false,
+            error: 'Bearer token required'
+        });
+    }
+
+    const token = match[1];
+
+    if (token !== org1Key && token !== org2Key) {
+        return res.status(403).json({
+            success: false,
+            error: 'Access denied'
+        });
+    }
+
+    next();
+}
+
+router.get(
+    '/private-agreements/:equipmentId',
+    requirePrivateAgreementAccess,
+    async (req, res) => {
+        return readTransaction(
+            res,
+            'ReadPrivateAgreement',
+            req.params.equipmentId
+        );
+    }
+);
 
 // Read the public hash commitment without exposing private price fields.
 router.get('/private-agreements/:equipmentId/hash', async (req, res) => {
